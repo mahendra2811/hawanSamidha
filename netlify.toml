@@ -1,0 +1,7 @@
+# Netlify config — build command/publish dir are set in the Netlify UI.
+
+[build.environment]
+  # NEXT_PUBLIC_* vars are inlined into the client bundle by Next.js on purpose.
+  # The Web3Forms access key is a public, client-side key (it only routes form
+  # submissions to our inbox), so exclude it from Netlify's secrets scanning.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY"
