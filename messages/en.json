@@ -190,11 +190,15 @@
     "title": "Journal",
     "subtitle": "Guides and notes on rituals, ingredients and sourcing.",
     "readMore": "Read more",
-    "empty": "No posts yet. Check back soon.",
-    "backToBlog": "Back to journal",
     "seoTitle": "Havan & Puja Guides for Buyers",
     "relatedTitle": "Shop related products",
-    "updated": "Updated"
+    "upcomingTitle": "Upcoming festivals and events",
+    "guidesTitle": "Guides",
+    "moreTitle": "Related guides",
+    "faqTitle": "Common questions",
+    "sourcesTitle": "Sources",
+    "viewAll": "View all guides",
+    "dateNote": "Dates follow the North Indian (Delhi) calendar. Tithi timings change by city, so confirm the muhurat with your local panchang or pandit."
   },
   "Install": {
     "title": "Install the Ammedi app",

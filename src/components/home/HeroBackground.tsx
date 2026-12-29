@@ -86,9 +86,8 @@ function SlidePicture({
 export function HeroBackground({ slides }: { slides: HeroSlide[] }) {
   const multi = slides.length > 1;
   const [index, setIndex] = useState(0);
-  const [restMounted, setRestMounted] = useState(
-    () => !multi || (typeof document !== "undefined" && document.readyState === "complete"),
-  );
+  // Must match the server's first render, so never read `document` here.
+  const [restMounted, setRestMounted] = useState(!multi);
   const reducedMotion = usePrefersReducedMotion();
   const theme = useTheme();
 
@@ -97,6 +96,10 @@ export function HeroBackground({ slides }: { slides: HeroSlide[] }) {
   useEffect(() => {
     if (restMounted) return;
     const onLoad = () => setRestMounted(true);
+    if (document.readyState === "complete") {
+      const timer = window.setTimeout(onLoad, 0);
+      return () => window.clearTimeout(timer);
+    }
     window.addEventListener("load", onLoad, { once: true });
     return () => window.removeEventListener("load", onLoad);
   }, [restMounted]);

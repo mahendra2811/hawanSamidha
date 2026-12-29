@@ -1,11 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-function readTheme(): "light" | "dark" {
-  if (typeof document === "undefined") return "light";
+type Theme = "light" | "dark";
+
+function readTheme(): Theme {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 }
+
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
+// The server always renders light; React swaps to the real theme after hydration.
+const serverTheme = (): Theme => "light";
 
 /**
  * Live-tracks the site's light/dark theme (set as `data-theme` on <html> by
@@ -13,15 +23,6 @@ function readTheme(): "light" | "dark" {
  * needs to render differently per theme — not just via CSS tokens — can use
  * this instead of re-implementing DOM observation.
  */
-export function useTheme(): "light" | "dark" {
-  const [theme, setTheme] = useState<"light" | "dark">(readTheme);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const observer = new MutationObserver(() => setTheme(readTheme()));
-    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => observer.disconnect();
-  }, []);
-
-  return theme;
+export function useTheme(): Theme {
+  return useSyncExternalStore(subscribe, readTheme, serverTheme);
 }

@@ -1,25 +1,14 @@
-import type { Category, Localized } from "./products.schema";
+import type { Category } from "./products.schema";
+import type { Post } from "./posts/types";
+import { festivalPosts } from "./posts/festivals-2027";
+import { guidePosts } from "./posts/guides";
 
 /**
  * Lightweight, data-driven blog (bilingual). Phase-0 keeps content here instead
  * of MDX so posts are SSG and type-safe; swapping to @next/mdx later is a drop-in
  * at the page level (the loader API below stays the same).
  */
-export type PostBlock = { type: "h2" | "p"; text: Localized } | { type: "ul"; items: Localized[] };
-
-export type Post = {
-  slug: string;
-  date: string; // ISO
-  updated?: string; // ISO — set only when the content really changes
-  /** Categories linked at the end of the post. */
-  related: Category[];
-  title: Localized;
-  excerpt: Localized;
-  cover?: string;
-  body: PostBlock[];
-};
-
-export const posts: Post[] = [
+const corePosts: Post[] = [
   {
     slug: "choosing-the-right-hawan-samagri",
     date: "2026-01-15",
@@ -353,6 +342,41 @@ export const posts: Post[] = [
     ],
   },
 ];
+
+export const posts: Post[] = [...festivalPosts, ...guidePosts, ...corePosts];
+
+// Two posts on one slug would silently hide one of them.
+const slugs = new Set(posts.map((p) => p.slug));
+if (slugs.size !== posts.length) throw new Error("Duplicate slug in data/posts");
+
+/** Event posts still ahead, soonest first. Evaluated at build time: redeploy to refresh. */
+export function getUpcomingPosts(): Post[] {
+  const today = new Date().toISOString().slice(0, 10);
+  return posts
+    .filter((p) => p.eventDate && p.eventDate >= today)
+    .sort((a, b) => a.eventDate!.localeCompare(b.eventDate!));
+}
+
+/** Posts about this category, those that list it first (their main topic) first. */
+export function getPostsForCategory(category: Category, limit = 5): Post[] {
+  return posts
+    .filter((p) => p.related.includes(category))
+    .sort((a, b) => a.related.indexOf(category) - b.related.indexOf(category))
+    .slice(0, limit);
+}
+
+/** Similar posts: same main topic first, then most shared categories. */
+export function getRelatedPosts(post: Post, limit = 4): Post[] {
+  const score = (p: Post) =>
+    p.related.filter((c) => post.related.includes(c)).length +
+    (p.related[0] === post.related[0] ? 2 : 0);
+  // Start from the next post in the list, so ties spread links across all posts.
+  const at = posts.indexOf(post);
+  return [...posts.slice(at + 1), ...posts.slice(0, at)]
+    .filter((p) => score(p) > 0)
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, limit);
+}
 
 export function getPostBySlug(slug: string): Post | undefined {
   return posts.find((p) => p.slug === slug);

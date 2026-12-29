@@ -1,46 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useUi } from "@/store/ui";
 import { ContactFab } from "./ContactFab";
 import { ContactPopup } from "./ContactPopup";
 import { WhatsAppFab } from "./WhatsAppFab";
 
-const SEEN_KEY = "ammedi-contact-popup-seen";
-const AUTO_OPEN_DELAY = 5000;
-
 /**
  * Global floating widget: WhatsApp FAB (bottom-right) + a Contact FAB (bottom-left)
- * that expands into a quick-enquiry popup. Auto-opens once per browser session,
- * then only opens on tap. Mounted once in the root layout, dynamically imported
- * with ssr:false so it never delays first paint.
+ * that expands into a quick-enquiry popup. Opens on tap only: self-opening popups
+ * hurt mobile search ranking and can cover ads. Mounted once in the root layout,
+ * dynamically imported with ssr:false so it never delays first paint.
  */
 export function FloatingContact() {
   const [open, setOpen] = useState(false);
   const fabRef = useRef<HTMLButtonElement>(null);
   const cartOpen = useUi((s) => s.cartOpen);
-
-  useEffect(() => {
-    let seen = true;
-    try {
-      seen = sessionStorage.getItem(SEEN_KEY) === "1";
-    } catch {
-      // sessionStorage unavailable (private mode, etc.) — skip auto-open.
-    }
-    if (seen) return;
-
-    const timer = window.setTimeout(() => {
-      try {
-        sessionStorage.setItem(SEEN_KEY, "1");
-      } catch {
-        // ignore
-      }
-      if (!useUi.getState().cartOpen) setOpen(true);
-    }, AUTO_OPEN_DELAY);
-
-    return () => window.clearTimeout(timer);
-  }, []);
 
   function handleClose() {
     setOpen(false);
