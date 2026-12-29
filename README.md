@@ -4,7 +4,7 @@ A premium, mobile-first, bilingual (English + हिन्दी) wholesale stor
 Industries** (house brand **Ammedi**), Jodhpur. **Phase 0 = frontend only**: "Add to cart" works,
 but checkout is a wholesale **enquiry** (name + mobile required, email optional) — no payments.
 
-Built so a Phase 2 backend (Postgres + ISR) can be added without rework.
+Built so a Phase 2 backend (Postgres + ISR) can be added without rework. 
 
 ## Tech stack
 
