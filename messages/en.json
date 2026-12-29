@@ -43,7 +43,9 @@
     "featuredSubtitle": "Our most-ordered ritual essentials.",
     "channelsTitle": "Find us across channels",
     "channelsSubtitle": "Buy or enquire wherever you already shop.",
-    "faqTitle": "Frequently asked questions"
+    "faqTitle": "Frequently asked questions",
+    "categoriesTitle": "Shop by category",
+    "categoriesSubtitle": "Wholesale ranges made or supplied by Ganga Agro."
   },
   "Trust": {
     "title": "Trusted by buyers across India",
@@ -55,13 +57,17 @@
   "Products": {
     "title": "Products",
     "subtitle": "Bulk-tier havan & puja products, made to order.",
-    "all": "All",
     "empty": "No products in this category yet.",
     "fromLabel": "From",
     "priceOnEnquiry": "Price on enquiry",
     "viewProduct": "View",
     "estFrom": "Est. from {price}",
-    "resultsCount": "{count, plural, =0 {No products} =1 {1 product} other {# products}}"
+    "resultsCount": "{count, plural, =0 {No products} =1 {1 product} other {# products}}",
+    "seoTitle": "Wholesale Havan & Puja Products — Full Catalogue",
+    "seoDescription": "Browse the full Ammedi wholesale catalogue: hawan samagri, samidha, puja items, incense, camphor, chandan powder and biomass briquettes. Get a bulk quote.",
+    "checklistTitle": "What to check before you buy",
+    "filterLabel": "Product categories",
+    "all": "All"
   },
   "Product": {
     "addToCart": "Add to cart",
@@ -82,7 +88,8 @@
     "relatedTitle": "More from this category",
     "faqTitle": "Product FAQs",
     "breadcrumbHome": "Home",
-    "breadcrumbProducts": "Products"
+    "breadcrumbProducts": "Products",
+    "estNote": "Estimate. Final wholesale price confirmed on enquiry."
   },
   "Cart": {
     "title": "Your enquiry cart",
@@ -176,14 +183,18 @@
     "storyTitle": "Our story",
     "story": "Established in 2002 as a proprietorship in Jodhpur, Ganga Agro Industries (house brand Ammedi) manufactures hawan samagri, mango-wood samidha, pooja items, incense & dhoop, sandalwood powder and biomass briquettes. We supply wholesale buyers across India with consistent quality and dependable delivery.",
     "trustTitle": "Why buyers trust us",
-    "channelsTitle": "Where to find us"
+    "channelsTitle": "Where to find us",
+    "seoTitle": "About Ganga Agro Industries — Havan Products Manufacturer, Jodhpur"
   },
   "Blog": {
     "title": "Journal",
     "subtitle": "Guides and notes on rituals, ingredients and sourcing.",
     "readMore": "Read more",
     "empty": "No posts yet. Check back soon.",
-    "backToBlog": "Back to journal"
+    "backToBlog": "Back to journal",
+    "seoTitle": "Havan & Puja Guides for Buyers",
+    "relatedTitle": "Shop related products",
+    "updated": "Updated"
   },
   "Install": {
     "title": "Install the Ammedi app",
@@ -205,7 +216,8 @@
   "Legal": {
     "privacyTitle": "Privacy Policy",
     "termsTitle": "Terms of Service",
-    "placeholderNote": "This is placeholder copy and will be replaced with the final policy."
+    "privacyDescription": "How Ganga Agro Industries (Ammedi) handles enquiry details, cookies and analytics on this website.",
+    "termsDescription": "Terms for wholesale enquiries, prices and orders with Ganga Agro Industries (Ammedi)."
   },
   "Footer": {
     "tagline": "Havan & puja essentials, made in Jodhpur.",
@@ -214,11 +226,15 @@
     "contactTitle": "Contact",
     "rights": "All rights reserved.",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "categoriesTitle": "Product categories"
   },
   "LocaleSwitcher": {
     "label": "Language",
     "en": "English",
     "hi": "हिन्दी"
+  },
+  "Ads": {
+    "label": "Advertisement"
   }
 }

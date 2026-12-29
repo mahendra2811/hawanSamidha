@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { EnquiryActions } from "./EnquiryActions";
 import { buildCartEnquiry } from "@/lib/enquiry";
 import { pick } from "@/lib/i18n";
+import { trackLead } from "@/lib/analytics";
 import { env } from "@/lib/env";
 
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
@@ -118,6 +119,7 @@ export function EnquiryForm({ onSubmitted }: { onSubmitted?: () => void } = {}) 
         const data = (await res.json().catch(() => ({ success: false }))) as { success?: boolean };
         if (data.success) {
           setStatus("success");
+          trackLead("checkout_form");
           clear();
           onSubmitted?.();
         } else {
@@ -142,6 +144,7 @@ export function EnquiryForm({ onSubmitted }: { onSubmitted?: () => void } = {}) 
       const data = await res.json().catch(() => ({ ok: false }));
       if (data.ok) {
         setStatus("success");
+        trackLead("checkout_form");
         clear();
         onSubmitted?.();
       } else if (data.reason === "email-disabled") {

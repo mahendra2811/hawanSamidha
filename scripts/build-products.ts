@@ -299,7 +299,11 @@ function slugify(name: string): string {
 }
 
 function titleCaseClean(s: string): string {
-  return s.replace(/\s{2,}/g, " ").trim();
+  return s
+    .replace(/\s{2,}/g, " ")
+    // The source title-cases units: "90Mm" -> "90mm", "500 Ml" -> "500 ml".
+    .replace(/(\d\s?)(Mm|Ml|Gm)\b/g, (_, n: string, unit: string) => n + unit.toLowerCase())
+    .trim();
 }
 
 const UNIT_MAP: Record<string, Unit> = {
@@ -408,7 +412,7 @@ function buildShortEn(p: SrcProduct): string {
   let core = m ? m[1] : "";
   core = titleCaseClean(core.replace(/\s*,\s*Packaging Size:.*$/i, (s) => s));
   if (!core || core.length < 3) {
-    return `${p.name} by Ammedi — available for wholesale enquiry.`;
+    return `${titleCaseClean(p.name)} by Ammedi — available for wholesale enquiry.`;
   }
   // Trim overly long cores.
   if (core.length > 150) core = core.slice(0, 147).trim() + "…";
@@ -426,11 +430,33 @@ function buildLongEn(p: SrcProduct, specs: Record<string, string>): string {
   const attrs = bits.length ? ` ${bits.join(". ")}.` : "";
   const pkgLine = pkg ? ` Packaging: ${titleCaseClean(pkg)}.` : "";
   return (
-    `${p.name} by Ammedi (Ganga Agro Industries, Jodhpur, Rajasthan).` +
+    `${titleCaseClean(p.name)} by Ammedi (Ganga Agro Industries, Jodhpur, Rajasthan).` +
     attrs +
     pkgLine +
     ` Supplied to wholesale buyers in bulk quantities; price confirmed on enquiry.`
   );
+}
+
+/** Hindi sentence built from the translated parts (toHindi alone left English glue words). */
+function buildLongHi(nameHi: string, specs: Record<string, string>): string {
+  const attrs = ["Material", "Wood Type", "Usage/Application", "Usage", "Fragrance", "Form", "Color"]
+    .filter((k) => specs[k])
+    .slice(0, 3)
+    .map((k) => `${SPEC_KEY_HI[k] || toHindi(k)}: ${toHindi(titleCaseClean(specs[k]))}।`);
+  const pkg = specs["Packaging Size"] || specs["Pack Size"] || specs["Packaging Type"];
+  if (pkg) attrs.push(`पैकेजिंग: ${toHindi(titleCaseClean(pkg))}।`);
+  return [
+    `${nameHi} — अम्मेदी (गंगा एग्रो इंडस्ट्रीज़, जोधपुर, राजस्थान) की ओर से।`,
+    ...attrs,
+    "थोक खरीदारों को बड़ी मात्रा में आपूर्ति; मूल्य पूछताछ पर तय होता है।",
+  ].join(" ");
+}
+
+/** Meta description: product facts first, then the wholesale context, within ~160 chars. */
+function buildMetaDescription(short: string, stop: string, suffix: string): string {
+  const max = 158 - suffix.length;
+  const head = short.length > max ? `${short.slice(0, max - 1).trim()}…` : short.replace(/[.।]$/, "");
+  return `${head}${head.endsWith("…") ? " " : stop}${suffix}`;
 }
 
 function parseIngredients(specs: Record<string, string>) {
@@ -477,6 +503,16 @@ function main() {
   // Reset image output dir.
   fs.rmSync(PUBLIC_PRODUCTS, { recursive: true, force: true });
   fs.mkdirSync(PUBLIC_PRODUCTS, { recursive: true });
+
+  // Products sharing a name need different <title>s, so theirs include the code.
+  // Hindi is counted too: different English spellings can share one Hindi name.
+  const nameCount = new Map<string, number>();
+  for (const p of src) {
+    const en = titleCaseClean(p.name);
+    for (const key of [en.toLowerCase(), toHindi(en).toLowerCase()]) {
+      nameCount.set(key, (nameCount.get(key) ?? 0) + 1);
+    }
+  }
 
   const usedSlugs = new Set<string>();
   const firstSeenCategory = new Set<Category>();
@@ -554,14 +590,19 @@ function main() {
     }
 
     const nameEn = titleCaseClean(p.name);
+    const nameHi = toHindi(nameEn);
+    const codeIfShared = (name: string) =>
+      (nameCount.get(name.toLowerCase()) ?? 0) > 1 ? ` (${code})` : "";
+    const codeEn = codeIfShared(nameEn);
+    const codeHi = codeIfShared(nameHi);
     return {
       slug,
       code,
-      name: { en: nameEn, hi: toHindi(nameEn) },
+      name: { en: nameEn, hi: nameHi },
       category,
       brand: "Ammedi",
       shortDescription: { en: shortEn, hi: shortHi },
-      longDescription: { en: longEn, hi: toHindi(longEn) },
+      longDescription: { en: longEn, hi: buildLongHi(nameHi, specs) },
       heroImage,
       images,
       ingredients: parseIngredients(specs),
@@ -572,10 +613,13 @@ function main() {
       badges: buildBadges(p, specs),
       seo: {
         title: {
-          en: `${nameEn} — Wholesale | Ammedi`,
-          hi: `${toHindi(nameEn)} — थोक | अम्मेदी`,
+          en: `${nameEn}${codeEn} — Wholesale Price | Ammedi`,
+          hi: `${nameHi}${codeHi} — थोक मूल्य | अम्मेदी`,
         },
-        description: { en: shortEn, hi: shortHi },
+        description: {
+          en: buildMetaDescription(shortEn + codeEn, ". ", "Wholesale from the supplier in Jodhpur, shipped across India. Get a bulk quote."),
+          hi: buildMetaDescription(shortHi + codeHi, "। ", "जोधपुर से थोक आपूर्ति, पूरे भारत में डिलीवरी। थोक मूल्य पूछें।"),
+        },
       },
     };
   });

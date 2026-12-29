@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import { trackItems } from "@/lib/analytics";
 
 type L = { en: string; hi: string };
 
@@ -41,7 +42,8 @@ export const useCart = create<CartState>()(
     (set) => ({
       lines: [],
       hasHydrated: false,
-      add: ({ qty = 1, ...line }) =>
+      add: ({ qty = 1, ...line }) => {
+        trackItems("add_to_cart", [{ ...line, qty }]);
         set((state) => {
           const existing = state.lines.find(
             (l) => l.slug === line.slug && l.tierId === line.tierId,
@@ -54,7 +56,8 @@ export const useCart = create<CartState>()(
             };
           }
           return { lines: [...state.lines, { ...line, qty }] };
-        }),
+        });
+      },
       remove: (slug, tierId) =>
         set((state) => ({
           lines: state.lines.filter((l) => !(l.slug === slug && l.tierId === tierId)),

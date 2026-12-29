@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { Gallery } from "@/components/product/Gallery";
@@ -10,19 +9,15 @@ import { IngredientList } from "@/components/product/IngredientList";
 import { SpecList } from "@/components/product/SpecList";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { FaqBlock } from "@/components/home/Faq";
+import { TrackProductView } from "@/components/analytics/TrackProductView";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getProductBySlug, getAllSlugs, getRelatedProducts } from "@data/products";
-import { faqs } from "@data/faqs";
+import { faqs, getFaqsForScope } from "@data/faqs";
 import { pick } from "@/lib/i18n";
 import { categoryLabel } from "@/lib/categories";
-import { site } from "@/config/site";
-import {
-  buildMetadata,
-  localizedPath,
-  productJsonLd,
-  breadcrumbJsonLd,
-  faqJsonLd,
-} from "@/lib/seo";
+import { displayTier } from "@/lib/product-utils";
+import { absoluteUrl, buildMetadata, productJsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return getAllSlugs().map((slug) => ({ slug }));
@@ -63,48 +58,40 @@ export default async function ProductPage({
   const name = pick(product.name, locale);
   const related = getRelatedProducts(product, 4);
 
-  const productFaqs = faqs.filter(
-    (f) => f.scope === slug || f.scope === product.category || f.scope === "global",
-  );
-
-  const absUrl = new URL(localizedPath(locale, `/products/${slug}`), site.url).toString();
-  const breadcrumb = [
-    { name: t("breadcrumbHome"), url: new URL(localizedPath(locale, "/"), site.url).toString() },
-    {
-      name: t("breadcrumbProducts"),
-      url: new URL(localizedPath(locale, "/products"), site.url).toString(),
-    },
-    { name, url: absUrl },
+  // Most specific first: product, then category, then site-wide.
+  const productFaqs = [
+    ...faqs.filter((f) => f.scope === slug),
+    ...getFaqsForScope(product.category),
   ];
 
   return (
     <Section>
       <Container>
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-text-muted">
-          <ol className="flex flex-wrap items-center gap-2">
-            <li>
-              <Link href="/" className="hover:text-gold">
-                {t("breadcrumbHome")}
-              </Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li>
-              <Link href="/products" className="hover:text-gold">
-                {t("breadcrumbProducts")}
-              </Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li className="text-text-secondary">{name}</li>
-          </ol>
-        </nav>
+        <Breadcrumbs
+          locale={locale}
+          items={[
+            { name: t("breadcrumbHome"), path: "/" },
+            { name: t("breadcrumbProducts"), path: "/products" },
+            {
+              name: categoryLabel(product.category, locale),
+              path: `/products/category/${product.category}`,
+            },
+            { name, path: `/products/${slug}` },
+          ]}
+        />
+        <TrackProductView
+          code={product.code}
+          slug={slug}
+          nameEn={product.name.en}
+          price={displayTier(product).price}
+        />
 
         <article className="grid gap-10 lg:grid-cols-2">
           <Gallery images={product.images.length ? product.images : [product.heroImage]} alt={name} />
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm uppercase tracking-wide text-text-muted">
+              <p className="text-sm tracking-wide text-text-muted uppercase">
                 {categoryLabel(product.category, locale)}
               </p>
               <span className="rounded bg-elevated px-2 py-0.5 font-mono text-xs text-text-secondary">
@@ -170,18 +157,8 @@ export default async function ProductPage({
         )}
       </Container>
 
-      <JsonLd data={productJsonLd(product, locale, absUrl)} />
-      <JsonLd data={breadcrumbJsonLd(breadcrumb)} />
-      {productFaqs.length > 0 && (
-        <JsonLd
-          data={faqJsonLd(
-            productFaqs.map((f) => ({
-              question: pick(f.question, locale),
-              answer: pick(f.answer, locale),
-            })),
-          )}
-        />
-      )}
+      {/* FAQ and breadcrumb JSON-LD are emitted by their own components. */}
+      <JsonLd data={productJsonLd(product, locale, absoluteUrl(locale, `/products/${slug}`))} />
     </Section>
   );
 }

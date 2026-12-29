@@ -2,37 +2,28 @@
 
 import { ShoppingBag, Plus, Minus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { Product } from "@data/products.schema";
-import { useCart } from "@/store/cart";
-import { displayTier } from "@/lib/product-utils";
+import { useCart, type CartLine } from "@/store/cart";
 import { buttonClasses } from "@/components/ui/Button";
 
 /**
  * Full-width add-to-cart that becomes an inline −/qty/+ bar once the product is
  * in the cart. Dropping to 0 removes the line and reverts to the button.
+ * Takes a ready cart line, not the whole product: every prop here is serialised
+ * into the page HTML once per card.
  * Lives outside the card's PDP link, so its clicks never navigate.
  */
-export function CardCartControl({ product }: { product: Product }) {
+export function CardCartControl({ line }: { line: Omit<CartLine, "qty"> }) {
   const t = useTranslations("Product");
-  const tier = displayTier(product);
+  const { slug, tierId } = line;
   const qty = useCart(
-    (s) => s.lines.find((l) => l.slug === product.slug && l.tierId === tier.id)?.qty ?? 0,
+    (s) => s.lines.find((l) => l.slug === slug && l.tierId === tierId)?.qty ?? 0,
   );
   const add = useCart((s) => s.add);
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
 
   function addOne() {
-    add({
-      slug: product.slug,
-      code: product.code,
-      tierId: tier.id,
-      name: product.name,
-      image: product.heroImage,
-      tierLabel: tier.label,
-      packaging: tier.packaging,
-      price: tier.price,
-    });
+    add(line);
   }
 
   if (qty === 0) {
@@ -62,7 +53,7 @@ export function CardCartControl({ product }: { product: Product }) {
     >
       <button
         type="button"
-        onClick={() => (qty <= 1 ? remove(product.slug, tier.id) : setQty(product.slug, tier.id, qty - 1))}
+        onClick={() => (qty <= 1 ? remove(slug, tierId) : setQty(slug, tierId, qty - 1))}
         aria-label="Decrease quantity"
         className="grid h-8 w-8 place-items-center rounded hover:bg-black/10"
       >

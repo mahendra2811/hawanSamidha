@@ -23,13 +23,22 @@ const DEFAULTS = {
   },
 } as const;
 
+/** International form for machines (schema.org, llms.txt): bare 10-digit numbers are Indian. */
+function toE164(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length === 10 ? `+91${digits}` : digits ? `+${digits}` : "";
+}
+
+const phone = env.phone || DEFAULTS.phone;
+
 export const site = {
   name: env.siteName || DEFAULTS.name,
   url: env.siteUrl || DEFAULTS.url,
   defaultLocale: env.defaultLocale || DEFAULTS.defaultLocale,
 
   /** tel: link target, e.g. "+917790919209". Empty => Call button hidden. */
-  phone: env.phone || DEFAULTS.phone,
+  phone,
+  phoneE164: toE164(phone),
   /** wa.me digits, e.g. "917790919209". Empty => WhatsApp button hidden. */
   whatsapp: env.whatsapp || DEFAULTS.whatsapp,
   /** Email enquiries are OFF until configured. */
@@ -44,6 +53,14 @@ export const site = {
   analytics: {
     gaId: env.gaId,
     searchConsoleId: env.searchConsoleId,
+    googleAdsId: env.googleAdsId,
+    googleAdsLeadLabel: env.googleAdsLeadLabel,
+  },
+
+  /** AdSense display ads. A malformed publisher id counts as "not set". */
+  ads: {
+    client: /^ca-pub-\d+$/.test(env.adsenseClient) ? env.adsenseClient : "",
+    slots: { article: env.adsenseSlotArticle, listing: env.adsenseSlotListing },
   },
 
   // Static brand facts (MEGA_PROMPT §1). Establishment year per owner brief: 2002.

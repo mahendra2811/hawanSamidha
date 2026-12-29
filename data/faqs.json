@@ -70,5 +70,77 @@
       "en": "Biomass (white coal) briquettes are a clean solid fuel for boilers and industrial heating, made from compressed sawdust and agro-waste.",
       "hi": "बायोमास (सफेद कोयला) ब्रिकेट्स बॉयलर व औद्योगिक हीटिंग के लिए स्वच्छ ठोस ईंधन हैं, जो दबाए गए बुरादे और कृषि-अपशिष्ट से बनते हैं।"
     }
+  },
+  {
+    "id": "samagri-what",
+    "scope": "hawan-samagri",
+    "question": {
+      "en": "What is hawan samagri made of?",
+      "hi": "हवन सामग्री किससे बनती है?"
+    },
+    "answer": {
+      "en": "Hawan samagri is a blend of dried herbs, roots, resins and grains. Common ingredients include jau (barley), til (sesame), guggal, nagarmotha and jatamansi. The exact recipe varies by maker and region.",
+      "hi": "हवन सामग्री सूखी जड़ी-बूटियों, जड़ों, गोंद और अनाज का मिश्रण है। इसमें आमतौर पर जौ, तिल, गुग्गल, नागरमोथा और जटामांसी होते हैं। सटीक मिश्रण निर्माता व क्षेत्र के अनुसार बदलता है।"
+    }
+  },
+  {
+    "id": "samidha-navgrah",
+    "scope": "havan-samidha",
+    "question": {
+      "en": "What is navgrah samidha?",
+      "hi": "नवग्रह समिधा क्या है?"
+    },
+    "answer": {
+      "en": "Navgrah samidha is a set of nine plants, one for each of the nine grahas, offered during navgrah puja and shanti havans.",
+      "hi": "नवग्रह समिधा नौ वनस्पतियों का समूह है, हर ग्रह के लिए एक, जिसे नवग्रह पूजा व शांति हवन में अर्पित किया जाता है।"
+    }
+  },
+  {
+    "id": "moli-kalawa",
+    "scope": "pooja-moli",
+    "question": {
+      "en": "Are moli and kalawa the same?",
+      "hi": "क्या मोली और कलावा एक ही हैं?"
+    },
+    "answer": {
+      "en": "Yes. Moli, kalawa and raksha sutra are names for the same sacred thread tied on the wrist during puja.",
+      "hi": "हाँ। मोली, कलावा और रक्षा सूत्र पूजा में कलाई पर बाँधे जाने वाले उसी पवित्र धागे के नाम हैं।"
+    }
+  },
+  {
+    "id": "dhoop-vs-agarbatti",
+    "scope": "incense-dhoop",
+    "question": {
+      "en": "What is the difference between dhoop and agarbatti?",
+      "hi": "धूप और अगरबत्ती में क्या अंतर है?"
+    },
+    "answer": {
+      "en": "An agarbatti has a bamboo stick at its core. Dhoop has no bamboo, so it burns with denser smoke and a stronger fragrance.",
+      "hi": "अगरबत्ती के बीच में बाँस की तीली होती है। धूप में बाँस नहीं होता, इसलिए इसका धुआँ घना और सुगंध तेज़ होती है।"
+    }
+  },
+  {
+    "id": "camphor-bhimseni",
+    "scope": "camphor-tablet",
+    "question": {
+      "en": "How is Bhimseni camphor different from camphor tablets?",
+      "hi": "भीमसेनी कपूर और कपूर टैबलेट में क्या अंतर है?"
+    },
+    "answer": {
+      "en": "Bhimseni camphor is sold as irregular flakes or crystals and is the traditional choice. Tablets are pressed to a uniform size, which makes them easier to pack and use for daily aarti.",
+      "hi": "भीमसेनी कपूर अनियमित टुकड़ों या क्रिस्टल के रूप में मिलता है और पारंपरिक पसंद है। टैबलेट समान आकार में बनती हैं, इसलिए पैक करना और रोज़ की आरती में उपयोग करना आसान है।"
+    }
+  },
+  {
+    "id": "chandan-red-white",
+    "scope": "sandalwood",
+    "question": {
+      "en": "What is the difference between red and white chandan?",
+      "hi": "लाल और सफेद चंदन में क्या अंतर है?"
+    },
+    "answer": {
+      "en": "They come from different trees. White chandan is valued for its fragrance, while red chandan has a deep red colour and little scent. Both are used for tilak.",
+      "hi": "ये अलग-अलग पेड़ों से मिलते हैं। सफेद चंदन अपनी सुगंध के लिए और लाल चंदन गहरे लाल रंग के लिए जाना जाता है, जिसमें सुगंध कम होती है। दोनों तिलक में उपयोग होते हैं।"
+    }
   }
 ]

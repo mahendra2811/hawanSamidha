@@ -40,6 +40,15 @@ export const env = {
   // Analytics (render only when set)
   gaId: clean(process.env.NEXT_PUBLIC_GA_ID),
   searchConsoleId: clean(process.env.NEXT_PUBLIC_SEARCH_CONSOLE_ID),
+
+  // Google Ads — measures leads from campaigns you PAY for (AW-XXXX + label).
+  googleAdsId: clean(process.env.NEXT_PUBLIC_GOOGLE_ADS_ID),
+  googleAdsLeadLabel: clean(process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL),
+
+  // AdSense — ads shown ON this site that EARN money (ca-pub-XXXX + slot ids).
+  adsenseClient: clean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID),
+  adsenseSlotArticle: clean(process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE),
+  adsenseSlotListing: clean(process.env.NEXT_PUBLIC_ADSENSE_SLOT_LISTING),
 } as const;
 
 /** True when a value is present and usable. */

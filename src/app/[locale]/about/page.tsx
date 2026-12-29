@@ -4,7 +4,8 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { ChannelLinks } from "@/components/channels/ChannelLinks";
-import { buildMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildMetadata, organizationJsonLd } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -13,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations("About");
-  return buildMetadata({ locale, path: "/about", title: `${t("title")} · Ammedi`, description: t("lead") });
+  return buildMetadata({ locale, path: "/about", title: t("seoTitle"), description: t("lead") });
 }
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -40,6 +41,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <ChannelLinks />
         </Container>
       </Section>
+      <JsonLd data={organizationJsonLd()} />
     </>
   );
 }

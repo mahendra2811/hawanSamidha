@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { EnquiryActions } from "@/components/cart/EnquiryActions";
+import { trackLead } from "@/lib/analytics";
 import { env } from "@/lib/env";
 
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
@@ -127,7 +128,10 @@ export function ContactPopup({ onClose }: { onClose: () => void }) {
         });
         const data = (await res.json().catch(() => ({ success: false }))) as { success?: boolean };
         setStatus(data.success ? "success" : "error");
-        if (data.success) reset({ name: values.name, mobile: values.mobile, comment: "" });
+        if (data.success) {
+          trackLead("contact_popup");
+          reset({ name: values.name, mobile: values.mobile, comment: "" });
+        }
         return;
       }
 
@@ -144,7 +148,10 @@ export function ContactPopup({ onClose }: { onClose: () => void }) {
       });
       const data = (await res.json().catch(() => ({ ok: false }))) as { ok?: boolean };
       setStatus(data.ok ? "success" : "error");
-      if (data.ok) reset({ name: values.name, mobile: values.mobile, comment: "" });
+      if (data.ok) {
+          trackLead("contact_popup");
+          reset({ name: values.name, mobile: values.mobile, comment: "" });
+        }
     } catch {
       setStatus("error");
     }

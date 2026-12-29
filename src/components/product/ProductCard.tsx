@@ -63,7 +63,18 @@ export function ProductCard({ product, locale }: { product: Product; locale: str
       </Link>
 
       <div className="p-3 pt-0 sm:p-4 sm:pt-0">
-        <CardCartControl product={product} />
+        <CardCartControl
+          line={{
+            slug: product.slug,
+            code: product.code,
+            tierId: tier.id,
+            name: product.name,
+            image: product.heroImage,
+            tierLabel: tier.label,
+            packaging: tier.packaging,
+            price: tier.price,
+          }}
+        />
       </div>
     </article>
   );

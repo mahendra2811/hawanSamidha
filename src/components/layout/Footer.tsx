@@ -1,15 +1,18 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Phone, MessageCircle, Mail, MapPin } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { ChannelLinks } from "@/components/channels/ChannelLinks";
 import { NAV_ITEMS } from "./nav-items";
 import { LocaleSwitcher } from "./LocaleSwitcher";
+import { getAllCategories } from "@data/products";
+import { categoryLabel } from "@/lib/categories";
 import { site } from "@/config/site";
 
 export async function Footer() {
   const t = await getTranslations("Footer");
   const tn = await getTranslations("Nav");
+  const locale = await getLocale();
 
   return (
     <footer className="mt-auto border-t border-border bg-surface">
@@ -93,6 +96,24 @@ export async function Footer() {
             </ul>
           </div>
         </div>
+
+        <nav aria-label={t("categoriesTitle")} className="border-t border-border py-6">
+          <h2 className="text-sm font-semibold tracking-wide text-text-muted uppercase">
+            {t("categoriesTitle")}
+          </h2>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+            {getAllCategories().map((c) => (
+              <li key={c}>
+                <Link
+                  href={`/products/category/${c}`}
+                  className="text-sm text-text-secondary transition-colors hover:text-gold"
+                >
+                  {categoryLabel(c, locale)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-border py-6 text-sm text-text-muted sm:flex-row">
           <p>

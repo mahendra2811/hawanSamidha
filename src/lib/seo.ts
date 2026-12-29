@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { site } from "@/config/site";
 import type { Product } from "@data/products.schema";
 import { pick } from "@/lib/i18n";
+import { categoryLabel } from "@/lib/categories";
+import { displayTier } from "@/lib/product-utils";
 
 const DEFAULTS = {
   en: {
@@ -29,6 +31,7 @@ export function buildMetadata({
   description,
   images,
   noindex,
+  article,
 }: {
   locale: string;
   path: string;
@@ -36,6 +39,8 @@ export function buildMetadata({
   description?: string;
   images?: string[];
   noindex?: boolean;
+  /** Set on blog posts: switches Open Graph to `article`. */
+  article?: { publishedTime: string; modifiedTime?: string };
 }): Metadata {
   const d = DEFAULTS[locale === "hi" ? "hi" : "en"];
   const t = title ?? d.title;
@@ -51,6 +56,7 @@ export function buildMetadata({
       languages: {
         en: localizedPath("en", path),
         hi: localizedPath("hi", path),
+        "x-default": localizedPath("en", path),
       },
     },
     openGraph: {
@@ -59,15 +65,19 @@ export function buildMetadata({
       url: localizedPath(locale, path),
       siteName: site.name,
       locale: locale === "hi" ? "hi_IN" : "en_IN",
-      type: "website",
       images: ogImages,
+      ...(article ? { type: "article" as const, ...article } : { type: "website" as const }),
     },
-    twitter: { card: "summary_large_image", title: t, description: desc, images },
+    twitter: { card: "summary_large_image", title: t, description: desc, images: ogImages },
     icons: {
       icon: "/icons/icon-192.png",
       apple: "/icons/apple-touch-icon.png",
     },
-    robots: noindex ? { index: false, follow: false } : undefined,
+    robots: noindex
+      ? { index: false, follow: false }
+      : { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+    // Lets AdSense verify site ownership without loading any ad script.
+    ...(site.ads.client ? { other: { "google-adsense-account": site.ads.client } } : {}),
     ...(site.analytics.searchConsoleId
       ? { verification: { google: site.analytics.searchConsoleId } }
       : {}),
@@ -76,13 +86,26 @@ export function buildMetadata({
 
 // ───────────────────────── JSON-LD builders ─────────────────────────
 
+/** Absolute URL for a locale-aware path. */
+export function absoluteUrl(locale: string, path: string): string {
+  return new URL(localizedPath(locale, path), site.url).toString();
+}
+
+const ORG_ID = `${site.url}/#organization`;
+
+/*
+ * No aggregateRating here on purpose: Google disallows self-serving ratings and
+ * ratings copied from another site (ours come from IndiaMART).
+ */
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": ORG_ID,
     name: site.company.legalName,
     alternateName: site.company.brand,
     url: site.url,
+    logo: new URL("/icons/icon-512.png", site.url).toString(),
     foundingDate: String(site.company.establishedYear),
     address: {
       "@type": "PostalAddress",
@@ -90,33 +113,79 @@ export function organizationJsonLd() {
       addressRegion: site.company.state,
       addressCountry: "IN",
     },
-    ...(site.phone ? { telephone: site.phone } : {}),
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: site.company.rating,
-      reviewCount: site.company.reviews,
-    },
+    areaServed: "IN",
+    ...(site.phone
+      ? {
+          telephone: site.phoneE164,
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "sales",
+            telephone: site.phoneE164,
+            availableLanguage: ["en", "hi"],
+          },
+        }
+      : {}),
+    sameAs: Object.values(site.channels).filter(Boolean),
   };
 }
 
-export function productJsonLd(product: Product, locale: string, absoluteUrl: string) {
-  const priced = product.priceTiers.find((t) => typeof t.price === "number");
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${site.url}/#website`,
+    name: site.name,
+    url: site.url,
+    inLanguage: ["en-IN", "hi-IN"],
+    publisher: { "@id": ORG_ID },
+  };
+}
+
+export function itemListJsonLd(items: Product[], locale: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    numberOfItems: items.length,
+    itemListElement: items.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: pick(p.name, locale),
+      url: absoluteUrl(locale, `/products/${p.slug}`),
+    })),
+  };
+}
+
+export function productJsonLd(product: Product, locale: string, url: string) {
+  const tier = displayTier(product);
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: pick(product.name, locale),
-    description: pick(product.shortDescription, locale),
+    description: pick(product.longDescription, locale),
     image: product.images.map((i) => new URL(i, site.url).toString()),
+    sku: product.code,
+    category: categoryLabel(product.category, locale),
     brand: { "@type": "Brand", name: product.brand },
-    ...(product.hsnCode ? { sku: product.hsnCode } : {}),
-    offers: {
-      "@type": "Offer",
-      url: absoluteUrl,
-      priceCurrency: "INR",
-      ...(priced ? { price: priced.price } : {}),
-      availability: "https://schema.org/InStock",
-      seller: { "@type": "Organization", name: site.company.legalName },
-    },
+    manufacturer: { "@type": "Organization", "@id": ORG_ID, name: site.company.legalName },
+    additionalProperty: product.specifications.map((s) => ({
+      "@type": "PropertyValue",
+      name: pick(s.label, locale),
+      value: pick(s.value, locale),
+    })),
+    // An Offer without a price is invalid, so it is left out for those products.
+    ...(typeof tier.price === "number"
+      ? {
+          offers: {
+            "@type": "Offer",
+            url,
+            priceCurrency: "INR",
+            price: tier.price,
+            availability: `https://schema.org/${tier.inStock ? "InStock" : "OutOfStock"}`,
+            itemCondition: "https://schema.org/NewCondition",
+            seller: { "@type": "Organization", "@id": ORG_ID, name: site.company.legalName },
+          },
+        }
+      : {}),
   };
 }
 
@@ -149,17 +218,22 @@ export function articleJsonLd(opts: {
   title: string;
   description: string;
   url: string;
-  datePublished?: string;
-  image?: string;
+  locale: string;
+  datePublished: string;
+  dateModified?: string;
 }) {
+  const org = { "@type": "Organization", "@id": ORG_ID, name: site.company.legalName, url: site.url };
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: opts.title,
     description: opts.description,
-    url: opts.url,
-    ...(opts.datePublished ? { datePublished: opts.datePublished } : {}),
-    ...(opts.image ? { image: opts.image } : {}),
-    publisher: { "@type": "Organization", name: site.company.legalName },
+    mainEntityOfPage: opts.url,
+    inLanguage: opts.locale === "hi" ? "hi-IN" : "en-IN",
+    datePublished: opts.datePublished,
+    dateModified: opts.dateModified ?? opts.datePublished,
+    image: new URL("/og/default.png", site.url).toString(),
+    author: org,
+    publisher: org,
   };
 }

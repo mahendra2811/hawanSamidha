@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useCart } from "@/store/cart";
+import { trackItems } from "@/lib/analytics";
 import { CartItem } from "./CartItem";
 import { CartSummary } from "./CartSummary";
 import { EnquiryForm } from "./EnquiryForm";
@@ -17,6 +18,13 @@ export function CheckoutClient() {
   const hydrated = useCart((s) => s.hasHydrated);
   // Keep showing the form (and its success panel) after a submit clears the cart.
   const [submitted, setSubmitted] = useState(false);
+
+  const tracked = useRef(false);
+  useEffect(() => {
+    if (tracked.current || !hydrated || lines.length === 0) return;
+    tracked.current = true;
+    trackItems("begin_checkout", lines);
+  }, [hydrated, lines]);
 
   if (!hydrated) {
     return (

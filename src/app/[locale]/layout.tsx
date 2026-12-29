@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { Fraunces, Plus_Jakarta_Sans, Mukta } from "next/font/google";
 import { routing } from "@/i18n/routing";
-import { site } from "@/config/site";
+import { Analytics } from "@/components/analytics/Analytics";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -63,6 +62,8 @@ export default async function LocaleLayout({
               "try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}",
           }}
         />
+        {/* Must stay before the page content — see Analytics.tsx. */}
+        <Analytics />
         <NextIntlClientProvider>
           <a
             href="#main"
@@ -80,7 +81,6 @@ export default async function LocaleLayout({
           <BottomNav />
           <FloatingContactLoader />
         </NextIntlClientProvider>
-        {site.analytics.gaId && <GoogleAnalytics gaId={site.analytics.gaId} />}
       </body>
     </html>
   );

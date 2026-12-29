@@ -48,7 +48,11 @@ Copy `.env.example` → `.env.local`. Missing values simply disable their featur
 | `ENQUIRY_TO_EMAIL` / `RESEND_API_KEY` / `RESEND_FROM` | Resend (alternative, commented out in `api/enquiry/route.ts`) |
 | `NEXT_PUBLIC_INDIAMART_URL` / `_FLIPKART_URL` / `_FACEBOOK_URL` | Channel links |
 | `NEXT_PUBLIC_GA_ID` / `NEXT_PUBLIC_SEARCH_CONSOLE_ID` | Analytics / verification (render only when set) |
+| `NEXT_PUBLIC_GOOGLE_ADS_ID` / `_GOOGLE_ADS_LEAD_LABEL` | Google Ads lead conversions |
+| `NEXT_PUBLIC_ADSENSE_CLIENT_ID` / `_SLOT_ARTICLE` / `_SLOT_LISTING` | AdSense ads on blog pages |
 | `DATABASE_URL` / `SENTRY_DSN` | Dormant — Phase 2 |
+
+Setup steps for Search Console, GA4 reports, AdSense and Google Ads: [docs/growth-setup.md](docs/growth-setup.md).
 
 Contact + channel defaults live in `src/config/site.ts`; env always overrides.
 

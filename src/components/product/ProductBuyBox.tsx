@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ShoppingBag, Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Product } from "@data/products.schema";
+import { formatINR } from "@/lib/format";
 import { pick } from "@/lib/i18n";
 import { useCart } from "@/store/cart";
 import { useUi } from "@/store/ui";
@@ -15,6 +16,7 @@ import { buildProductEnquiry } from "@/lib/enquiry";
 
 export function ProductBuyBox({ product }: { product: Product }) {
   const t = useTranslations("Product");
+  const tp = useTranslations("Products");
   const locale = useLocale();
   const add = useCart((s) => s.add);
   const openCart = useUi((s) => s.openCart);
@@ -71,7 +73,17 @@ export function ProductBuyBox({ product }: { product: Product }) {
           </span>
           <QtyStepper value={qty} onChange={setQty} label={t("quantity")} />
         </div>
-        <p className="text-sm text-gold">{t("priceOnEnquiry")}</p>
+        {typeof tier.price === "number" ? (
+          <p>
+            <span className="font-semibold text-gold">
+              {tp("estFrom", { price: formatINR(tier.price) })}
+            </span>{" "}
+            <span className="text-sm text-text-muted">· {pick(tier.label, locale)}</span>
+            <span className="block text-xs text-text-muted">{t("estNote")}</span>
+          </p>
+        ) : (
+          <p className="text-sm text-gold">{t("priceOnEnquiry")}</p>
+        )}
       </div>
 
       <Button onClick={onAdd} size="lg" className="w-full sm:w-auto">

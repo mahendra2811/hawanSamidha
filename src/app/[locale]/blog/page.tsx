@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { posts } from "@data/posts";
 import { pick } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
@@ -15,7 +16,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations("Blog");
-  return buildMetadata({ locale, path: "/blog", title: `${t("title")} · Ammedi`, description: t("subtitle") });
+  return buildMetadata({ locale, path: "/blog", title: `${t("seoTitle")} | Ammedi`, description: t("subtitle") });
 }
 
 export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -33,7 +34,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
           <p className="mt-10 text-text-muted">{t("empty")}</p>
         ) : (
           <ul className="mt-10 space-y-6">
-            {posts.map((post) => (
+            {[...posts].sort((a, b) => b.date.localeCompare(a.date)).map((post) => (
               <li key={post.slug}>
                 <article className="rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-gold/30">
                   <time className="text-xs uppercase tracking-wide text-text-muted" dateTime={post.date}>
@@ -58,6 +59,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
             ))}
           </ul>
         )}
+        <AdSlot slot="listing" />
       </Container>
     </Section>
   );
